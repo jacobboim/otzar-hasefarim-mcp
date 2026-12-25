@@ -45,9 +45,17 @@ function viewerLinks(bookSlug, page, query, { localOnly = false } = {}) {
 // tool call, same as a system prompt addendum. See examples/README.md for
 // what compliant, thorough use of this server actually looks like.
 const SERVER_INSTRUCTIONS = `
-This server gives you full-text search over a personal Hebrew seforim
-archive (Rav Itchie Meir Morgenstern, Rav Kluger, Rav Mottel, Rav Nissan
-Dovid Kivak, and more). To use it well:
+This server gives you full-text search over two combined sources: (1) a
+personal Hebrew seforim archive (Rav Itchie Meir Morgenstern, Rav Kluger,
+Rav Mottel, Rav Nissan Dovid Kivak, and more — OCR'd from scans, with a
+viewer/PDF link per page), and (2) the Chasidut library from Sefaria's own
+text database (Me'or Einayim, Tanya, Likutei Moharan, Noam Elimelech, Sefat
+Emet, Pri Tzadik, Degel Machaneh Ephraim, and dozens more — born-digital
+text, tagged [Sefaria] in results, linking to the book's main Sefaria page
+rather than an exact-page PDF since Sefaria's own ref syntax varies by text;
+the precise section/segment citation is embedded as a "§ ..." line at the
+start of each page's own text instead). Both sources are searched together
+by default. To use it well:
 
 RESEARCH
 
@@ -117,7 +125,12 @@ const handler = createMcpHandler(
     {
       description:
         "Full-text search across Jacob Boim's personal Hebrew seforim archive (Otzar HaSefarim) — " +
-        "Rav Itchie Meir Morgenstern, Rav Kluger, Rav Mottel, Rav Nissan Dovid Kivak, and more. " +
+        "Rav Itchie Meir Morgenstern, Rav Kluger, Rav Mottel, Rav Nissan Dovid Kivak, and more — " +
+        "PLUS the Chasidut library from Sefaria's own text database (Me'or Einayim, Tanya, Likutei " +
+        "Moharan, Noam Elimelech, Sefat Emet, Pri Tzadik, and dozens more), searched together. " +
+        "Sefaria-sourced results are tagged [Sefaria] and link to that book's main Sefaria page " +
+        "(not an exact-page PDF) — the exact section/segment citation is embedded as a \"§ ...\" " +
+        "line at the top of get_page_text's own output for those. " +
         "Returns short snippets per matching page so you can scan many hits quickly; " +
         "call get_page_text on the promising ones to read the full page before answering. " +
         "Search from several angles before concluding a topic isn't covered, and read full pages " +
@@ -149,16 +162,24 @@ const handler = createMcpHandler(
         const lines = results.map((r, i) => {
           const tag = r.close_match ? " [close match]" : "";
           const catTag = r.category ? ` [${r.category}]` : "";
+          const srcTag = r.source === "sefaria" ? " [Sefaria]" : "";
           let line =
-            `${i + 1}. ${r.book_title} — ${r.author}${catTag}, p.${r.page}${tag}\n` +
+            `${i + 1}. ${r.book_title} — ${r.author}${catTag}${srcTag}, p.${r.page}${tag}\n` +
             `   book_slug: ${r.book_slug}\n` +
             `   snippet: ${r.snippet}`;
-          const links = viewerLinks(r.book_slug, r.page, query, { localOnly: r.local_only });
-          if (links) {
-            if (links.viewer_url) line += `\n   viewer: ${links.viewer_url}`;
-            line += `\n   pdf: ${links.pdf_url}`;
+          if (r.sefaria_url) {
+            line +=
+              `\n   sefaria: ${r.sefaria_url} (links to the book's main page on Sefaria, not this ` +
+              `exact segment — Sefaria's own ref syntax varies by text, so call get_page_text for the ` +
+              `precise section/segment citation embedded at the top of the page text)`;
           } else {
-            line += `\n   (local-only text — no public page image; call get_page_text for the full page)`;
+            const links = viewerLinks(r.book_slug, r.page, query, { localOnly: r.local_only });
+            if (links) {
+              if (links.viewer_url) line += `\n   viewer: ${links.viewer_url}`;
+              line += `\n   pdf: ${links.pdf_url}`;
+            } else {
+              line += `\n   (local-only text — no public page image; call get_page_text for the full page)`;
+            }
           }
           return line;
         });
@@ -201,7 +222,11 @@ const handler = createMcpHandler(
         `your answer.)`;
       const manifest = getManifest();
       const meta = manifest.books[book_slug];
-      if (meta) {
+      if (meta && meta.source === "sefaria") {
+        text +=
+          `\n\nsefaria: ${meta.sefaria_url} (the book's main page — the precise section/segment ` +
+          `is the "§ ..." citation line at the top of this page's text above, not reflected in this link)`;
+      } else if (meta) {
         const links = viewerLinks(book_slug, page, "", { localOnly: meta.local_only });
         if (links) {
           text += "\n\n" + (links.viewer_url ? `viewer: ${links.viewer_url}\n` : "") + `pdf: ${links.pdf_url}`;
