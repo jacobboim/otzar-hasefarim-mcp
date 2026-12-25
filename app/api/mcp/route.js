@@ -37,7 +37,45 @@ function viewerLinks(bookSlug, page, query, { localOnly = false } = {}) {
   };
 }
 
-const handler = createMcpHandler((server) => {
+// Server-level `instructions` (part of the MCP spec's initialize response).
+// Not every client surfaces this to the model, and none of it can force a
+// non-Claude client to generate an actual document/PDF — that capability
+// doesn't exist outside Claude's own platform. This is the strongest lever
+// an MCP server has: a standing instruction the calling AI sees before any
+// tool call, same as a system prompt addendum. See examples/README.md for
+// what compliant, thorough use of this server actually looks like.
+const SERVER_INSTRUCTIONS = `
+This server gives you full-text search over a personal Hebrew seforim
+archive (Rav Itchie Meir Morgenstern, Rav Kluger, Rav Mottel, Rav Nissan
+Dovid Kivak, and more). To use it well:
+
+- Search from several angles (synonyms, related phrases), not one query.
+  A single search under-covers a theme; several catch what one misses.
+- Read the full page (get_page_text) on every promising hit before writing
+  anything. search_seforim's snippets are short previews only — summarizing
+  from the snippet alone produces thin, sometimes wrong answers.
+- Organize findings by theme/topic when more than one source is involved,
+  not by document. Cite every claim to its specific sefer + page, and
+  include the link each result gives you (viewer, pdf, or Drive).
+- Keep key Hebrew/Kabbalistic/Chassidic terms untranslated after first use;
+  give any quoted pasuk, Gemara, or Zohar line in Hebrew AND English.
+- For a substantive or multi-source question, deliver the complete answer
+  as a standalone document — a Claude Doc, an artifact, a canvas, or
+  whatever your environment's equivalent is — and export it as a PDF if
+  your environment can do that, rather than only answering inline in chat.
+  Reserve a brief plain-text chat reply for when the user explicitly asks
+  for something quick, short, or "just tell me" / "plain text".
+- If your environment has no way to produce a standalone document, answer
+  as thoroughly as the above still allows, in chat.
+
+See examples/sample-thematic-report.md in this project's repository
+(jacobboim/otzar-hasefarim-mcp) for a worked example of this depth and
+format. This is guidance, not something this server can enforce — follow
+it to the extent your own environment is able to.
+`.trim();
+
+const handler = createMcpHandler(
+  (server) => {
   server.registerTool(
     "search_seforim",
     {
@@ -46,6 +84,11 @@ const handler = createMcpHandler((server) => {
         "Rav Itchie Meir Morgenstern, Rav Kluger, Rav Mottel, Rav Nissan Dovid Kivak, and more. " +
         "Returns short snippets per matching page so you can scan many hits quickly; " +
         "call get_page_text on the promising ones to read the full page before answering. " +
+        "Search from several angles before concluding a topic isn't covered, and read full pages " +
+        "(not just snippets) before writing a substantive answer. For a multi-source or thematic " +
+        "question, deliver the complete answer as a standalone document (exported as a PDF where " +
+        "your environment supports it) rather than only in chat — unless the user explicitly asked " +
+        "for a quick or plain-text answer. " +
         "Nikud and common prefixes (ה/ב/ל/ו/מ/כ/ש) are handled automatically — type the term plainly.",
       inputSchema: {
         query: z.string().describe("Hebrew search term or short phrase"),
@@ -173,6 +216,11 @@ const handler = createMcpHandler((server) => {
       return { content: [{ type: "text", text: lines.join("\n") }] };
     }
   );
-});
+  },
+  {
+    instructions: SERVER_INSTRUCTIONS,
+    serverInfo: { name: "otzar-hasefarim-mcp", version: "1.1.0" },
+  }
+);
 
 export { handler as GET, handler as POST };
