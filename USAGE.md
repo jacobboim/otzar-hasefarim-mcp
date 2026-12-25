@@ -23,6 +23,23 @@ Once connected, the AI gains four abilities:
 The AI decides on its own when to use these — you don't need to name the
 tool, just ask your question naturally.
 
+## What kind of answer to expect
+
+The server tells every connecting AI (via its MCP `instructions`) to search
+from several angles, read full pages rather than short snippets, organize
+multi-source findings by theme with sefer+page citations, and — for any
+substantive question — deliver the whole answer as a standalone document
+(exported as a PDF where the environment supports it), not just a block of
+chat text. A plain, short chat reply is meant for when you explicitly ask
+for something quick or "plain text."
+
+This is guidance a model can follow, not something the server can force: a
+Claude session can actually produce a document and a PDF; ChatGPT or Gemini
+have no equivalent built-in capability, so at best they'll give you a
+longer, better-organized chat answer rather than a separate file. See
+`examples/sample-thematic-report.md` in this repo for what full compliance
+looks like in practice.
+
 ## Connecting it
 
 ### Claude (claude.ai or the Claude app)
