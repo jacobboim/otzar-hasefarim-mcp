@@ -2,14 +2,34 @@ import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { search, getFullPageText } from "../../../lib/search";
 import { getManifest } from "../../../lib/db";
+import driveLinks from "../../../data/drive_links.json";
 
-// Only books that are ALSO hosted on the live site get a viewer/PDF link —
+// Books that are ALSO hosted on the live site get a viewer/PDF link there;
 // local_only books (added to Jacob's own data folder but never pushed to the
-// website) have no public page image or PDF to link to, so for those the
-// full text IS the answer, not a link to go read more.
+// website) have no public page image, so normally the full text IS the
+// answer, not a link to go read more.
+//
+// data/drive_links.json maps a book_slug straight to its source PDF on
+// Jacob's own Google Drive (the actual file the sefer was OCR'd from), when
+// one has been found and confirmed. When a slug has an entry there, the PDF
+// link always points at that real Drive file instead of the site's own
+// generated /api/pdf endpoint -- and, importantly, this also gives a
+// working PDF link to local_only books (most of Rav Nissan Dovid Kivak's
+// material) that otherwise have no link at all. Not every book has a Drive
+// entry yet; this is filled in incrementally as sources get confirmed.
 const SITE = "https://otzar-hasefarim.vercel.app";
 
-function viewerLinks(bookSlug, page, query) {
+function viewerLinks(bookSlug, page, query, { localOnly = false } = {}) {
+  const drive = driveLinks[bookSlug];
+  if (drive) {
+    // Drive's viewer honors a #page=N anchor the same way the site's own
+    // PDF viewer does.
+    const pdf_url = `${drive}#page=${page}`;
+    if (localOnly) return { pdf_url }; // no site-hosted page images to view
+    const q = encodeURIComponent(query || "");
+    return { viewer_url: `${SITE}/v/${bookSlug}/${page}?q=${q}`, pdf_url };
+  }
+  if (localOnly) return null; // nothing to link to
   const q = encodeURIComponent(query || "");
   return {
     viewer_url: `${SITE}/v/${bookSlug}/${page}?q=${q}`,
@@ -52,9 +72,10 @@ const handler = createMcpHandler((server) => {
             `${i + 1}. ${r.book_title} — ${r.author}${catTag}, p.${r.page}${tag}\n` +
             `   book_slug: ${r.book_slug}\n` +
             `   snippet: ${r.snippet}`;
-          if (!r.local_only) {
-            const links = viewerLinks(r.book_slug, r.page, query);
-            line += `\n   viewer: ${links.viewer_url}\n   pdf: ${links.pdf_url}`;
+          const links = viewerLinks(r.book_slug, r.page, query, { localOnly: r.local_only });
+          if (links) {
+            if (links.viewer_url) line += `\n   viewer: ${links.viewer_url}`;
+            line += `\n   pdf: ${links.pdf_url}`;
           } else {
             line += `\n   (local-only text — no public page image; call get_page_text for the full page)`;
           }
@@ -91,9 +112,11 @@ const handler = createMcpHandler((server) => {
       let text = `${result.book_title} — ${result.author}, p.${result.page}\n\n${result.text}`;
       const manifest = getManifest();
       const meta = manifest.books[book_slug];
-      if (meta && !meta.local_only) {
-        const links = viewerLinks(book_slug, page, "");
-        text += `\n\nviewer: ${links.viewer_url}\npdf: ${links.pdf_url}`;
+      if (meta) {
+        const links = viewerLinks(book_slug, page, "", { localOnly: meta.local_only });
+        if (links) {
+          text += "\n\n" + (links.viewer_url ? `viewer: ${links.viewer_url}\n` : "") + `pdf: ${links.pdf_url}`;
+        }
       }
       return { content: [{ type: "text", text }] };
     }
