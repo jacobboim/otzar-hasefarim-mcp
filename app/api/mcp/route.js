@@ -54,6 +54,13 @@ Dovid Kivak, and more). To use it well:
 - Read the full page (get_page_text) on every promising hit before writing
   anything. search_seforim's snippets are short previews only — summarizing
   from the snippet alone produces thin, sometimes wrong answers.
+- A single page is often mid-thought, not a self-contained unit: if the
+  matched page opens or closes mid-sentence, continues a numbered list
+  (א. ב. ג...), references "הנ"ל" (the aforementioned), or the teaching
+  clearly started earlier or keeps going, call get_page_text again for
+  page-1 and/or page+1 (and keep walking outward) until you can state where
+  the idea actually begins and ends. Don't summarize a teaching from one
+  page alone when its surrounding pages are one click away.
 - Organize findings by theme/topic when more than one source is involved,
   not by document. Cite every claim to its specific sefer + page, and
   include the link each result gives you (viewer, pdf, or Drive).
@@ -141,7 +148,10 @@ const handler = createMcpHandler(
         "Fetch the complete extracted/OCR'd text of one specific page of one specific sefer, " +
         "by book_slug and page number (both returned from search_seforim). Use this to read a " +
         "promising hit in full before writing a detailed answer — search_seforim's snippets are " +
-        "intentionally short previews only.",
+        "intentionally short previews only. A page is often mid-thought: if it opens or closes " +
+        "mid-sentence, continues a numbered list, or says 'as above/aforementioned', call this " +
+        "again with page-1 or page+1 (same book_slug) and keep walking outward until the idea's " +
+        "start and end are both in view — don't settle for one isolated page.",
       inputSchema: {
         book_slug: z.string().describe("The book_slug from a search_seforim result"),
         page: z.number().int().describe("The page number from a search_seforim result"),
@@ -153,6 +163,11 @@ const handler = createMcpHandler(
         return { content: [{ type: "text", text: result.error }], isError: true };
       }
       let text = `${result.book_title} — ${result.author}, p.${result.page}\n\n${result.text}`;
+      const neighbors = [page > 1 ? page - 1 : null, page + 1].filter((p) => p !== null).join(" or ");
+      text +=
+        `\n\n(If this page opens or closes mid-sentence, continues a numbered list, or refers back ` +
+        `to something not shown here, call get_page_text again with page ${neighbors} before writing ` +
+        `your answer.)`;
       const manifest = getManifest();
       const meta = manifest.books[book_slug];
       if (meta) {
