@@ -49,6 +49,8 @@ This server gives you full-text search over a personal Hebrew seforim
 archive (Rav Itchie Meir Morgenstern, Rav Kluger, Rav Mottel, Rav Nissan
 Dovid Kivak, and more). To use it well:
 
+RESEARCH
+
 - Search from several angles (synonyms, related phrases), not one query.
   A single search under-covers a theme; several catch what one misses.
 - Read the full page (get_page_text) on every promising hit before writing
@@ -61,19 +63,46 @@ Dovid Kivak, and more). To use it well:
   page-1 and/or page+1 (and keep walking outward) until you can state where
   the idea actually begins and ends. Don't summarize a teaching from one
   page alone when its surrounding pages are one click away.
-- Organize findings by theme/topic when more than one source is involved,
-  not by document. Cite every claim to its specific sefer + page, and
-  include the link each result gives you (viewer, pdf, or Drive).
-- Keep key Hebrew/Kabbalistic/Chassidic terms untranslated after first use;
-  give any quoted pasuk, Gemara, or Zohar line in Hebrew AND English.
-- For a substantive or multi-source question, deliver the complete answer
-  as a standalone document — a Claude Doc, an artifact, a canvas, or
-  whatever your environment's equivalent is — and export it as a PDF if
-  your environment can do that, rather than only answering inline in chat.
-  Reserve a brief plain-text chat reply for when the user explicitly asks
-  for something quick, short, or "just tell me" / "plain text".
-- If your environment has no way to produce a standalone document, answer
-  as thoroughly as the above still allows, in chat.
+
+WRITING THE ANSWER — do this whenever findings touch TWO OR MORE sefarim
+or rebbes, even for a short one-word search term. A short query is not a
+reason to shorten the answer; it's the user leaving the scope to you.
+
+- Organize by theme/topic, not by document or by rebbe. If several rebbes
+  converge on the same point, say so explicitly in prose rather than just
+  repeating it under each name; if one source adds something the others
+  don't have, call that out too.
+- Give each distinct point its own sentence, not a blended paraphrase —
+  don't smooth two rebbes' own formulations into one voice.
+- Bold the sefer name on its first mention in a section, e.g.
+  "**Me'chon Shivtach** lays out the technical source...".
+- Keep key Hebrew/Kabbalistic/Chassidic terms untranslated after first use.
+- EVERY quoted Hebrew line — not just key terms, the full quoted sentence
+  or passage — gets an English translation right alongside it, not left
+  to stand alone in Hebrew. A reader who doesn't read Hebrew fluently
+  should be able to follow the whole argument from the English alone.
+- Cite every claim to its specific sefer + page, and include the link
+  search_seforim/get_page_text gave you for that page (viewer, pdf, or
+  Drive) — inline, not collected at the bottom.
+- Close with a summary table, one row per source, columns: Source | Rebbe |
+  Core Teaching | Key Terms | PDF (a link using that row's own page link).
+  This table is not optional when more than one sefer is involved.
+
+DELIVERY
+
+- Default to delivering this as a standalone document — a Claude Doc,
+  artifact, canvas, or whatever your environment's own equivalent is —
+  and export it as a PDF if your environment can do that, rather than
+  answering inline in chat. This applies by default, not only for
+  obviously "big" questions: a short query like a single term or phrase
+  that turns up multiple sefarim/rebbes still gets this treatment. Only
+  skip the document and answer directly in chat when the user explicitly
+  asked for something quick, short, plain-text, or "just tell me."
+- When you do produce a standalone document, your chat reply itself should
+  be brief — a sentence or two of orientation and the document/link —
+  not a second copy of the full answer pasted into chat as well.
+- If your environment genuinely has no way to produce a standalone
+  document, answer as thoroughly as the above still allows, in chat.
 
 See examples/sample-thematic-report.md in this project's repository
 (jacobboim/otzar-hasefarim-mcp) for a worked example of this depth and
@@ -92,10 +121,12 @@ const handler = createMcpHandler(
         "Returns short snippets per matching page so you can scan many hits quickly; " +
         "call get_page_text on the promising ones to read the full page before answering. " +
         "Search from several angles before concluding a topic isn't covered, and read full pages " +
-        "(not just snippets) before writing a substantive answer. For a multi-source or thematic " +
-        "question, deliver the complete answer as a standalone document (exported as a PDF where " +
-        "your environment supports it) rather than only in chat — unless the user explicitly asked " +
-        "for a quick or plain-text answer. " +
+        "(not just snippets) before writing a substantive answer. Whenever results touch 2+ sefarim " +
+        "or rebbes — even from a short one-term search — organize the answer by theme with a closing " +
+        "Source/Rebbe/Teaching/Key Terms/PDF summary table, translate every quoted Hebrew line into " +
+        "English alongside it, and deliver it as a standalone document (exported as a PDF where your " +
+        "environment supports it) with only a brief pointer in chat — unless the user explicitly " +
+        "asked for a quick or plain-text answer. " +
         "Nikud and common prefixes (ה/ב/ל/ו/מ/כ/ש) are handled automatically — type the term plainly.",
       inputSchema: {
         query: z.string().describe("Hebrew search term or short phrase"),
