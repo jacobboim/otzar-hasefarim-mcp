@@ -54,8 +54,13 @@ Emet, Pri Tzadik, Degel Machaneh Ephraim, and dozens more — born-digital
 text, tagged [Sefaria] in results, linking to the book's main Sefaria page
 rather than an exact-page PDF since Sefaria's own ref syntax varies by text;
 the precise section/segment citation is embedded as a "§ ..." line at the
-start of each page's own text instead). Both sources are searched together
-by default. To use it well:
+start of each page's own text instead), plus (3) Mittler Rebbe (Maamarei
+Admur HaEmtzaei) and Tzemach Tzedek (Ohr HaTorah) discourses OCR'd from
+Jacob's own Google Drive, tagged [Drive OCR] in results, one maamar per
+page, with that exact file's own Drive link embedded in the "§ ..." citation
+line at the top of each page's text (more precise than the book-root Drive
+folder link also shown). All sources are searched together by default. To
+use it well:
 
 RESEARCH
 
@@ -127,10 +132,14 @@ const handler = createMcpHandler(
         "Full-text search across Jacob Boim's personal Hebrew seforim archive (Otzar HaSefarim) — " +
         "Rav Itchie Meir Morgenstern, Rav Kluger, Rav Mottel, Rav Nissan Dovid Kivak, and more — " +
         "PLUS the Chasidut library from Sefaria's own text database (Me'or Einayim, Tanya, Likutei " +
-        "Moharan, Noam Elimelech, Sefat Emet, Pri Tzadik, and dozens more), searched together. " +
+        "Moharan, Noam Elimelech, Sefat Emet, Pri Tzadik, and dozens more), PLUS Mittler Rebbe " +
+        "(Maamarei Admur HaEmtzaei) and Tzemach Tzedek (Ohr HaTorah) discourses OCR'd from Jacob's " +
+        "Google Drive, searched together. " +
         "Sefaria-sourced results are tagged [Sefaria] and link to that book's main Sefaria page " +
         "(not an exact-page PDF) — the exact section/segment citation is embedded as a \"§ ...\" " +
-        "line at the top of get_page_text's own output for those. " +
+        "line at the top of get_page_text's own output for those. Drive-OCR results are tagged " +
+        "[Drive OCR] and link to that exact file on Drive (one maamar per page) via the same " +
+        "\"§ ...\" citation line, plus a link to the sefer's root Drive folder. " +
         "Returns short snippets per matching page so you can scan many hits quickly; " +
         "call get_page_text on the promising ones to read the full page before answering. " +
         "Search from several angles before concluding a topic isn't covered, and read full pages " +
@@ -162,7 +171,7 @@ const handler = createMcpHandler(
         const lines = results.map((r, i) => {
           const tag = r.close_match ? " [close match]" : "";
           const catTag = r.category ? ` [${r.category}]` : "";
-          const srcTag = r.source === "sefaria" ? " [Sefaria]" : "";
+          const srcTag = r.source === "sefaria" ? " [Sefaria]" : r.source === "drive_ocr" ? " [Drive OCR]" : "";
           let line =
             `${i + 1}. ${r.book_title} — ${r.author}${catTag}${srcTag}, p.${r.page}${tag}\n` +
             `   book_slug: ${r.book_slug}\n` +
@@ -172,6 +181,11 @@ const handler = createMcpHandler(
               `\n   sefaria: ${r.sefaria_url} (links to the book's main page on Sefaria, not this ` +
               `exact segment — Sefaria's own ref syntax varies by text, so call get_page_text for the ` +
               `precise section/segment citation embedded at the top of the page text)`;
+          } else if (r.drive_root_url) {
+            line +=
+              `\n   drive (sefer root): ${r.drive_root_url} (the exact file for this page — a more ` +
+              `precise Drive link — is embedded in the "§ ..." citation line at the top of the page ` +
+              `text; call get_page_text for it)`;
           } else {
             const links = viewerLinks(r.book_slug, r.page, query, { localOnly: r.local_only });
             if (links) {
@@ -226,6 +240,10 @@ const handler = createMcpHandler(
         text +=
           `\n\nsefaria: ${meta.sefaria_url} (the book's main page — the precise section/segment ` +
           `is the "§ ..." citation line at the top of this page's text above, not reflected in this link)`;
+      } else if (meta && meta.source === "drive_ocr") {
+        text +=
+          `\n\ndrive (sefer root): ${meta.drive_root_url} (the exact Drive file this page was OCR'd ` +
+          `from is already linked in the "§ ..." citation line at the top of this page's text above)`;
       } else if (meta) {
         const links = viewerLinks(book_slug, page, "", { localOnly: meta.local_only });
         if (links) {
