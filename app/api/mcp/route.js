@@ -159,12 +159,12 @@ const handler = createMcpHandler(
           .describe(
             "Filter to one holiday/occasion category (for talks tagged by occasion), e.g. 'purim', 'chanukah', 'pesach', 'sukkos', 'lag baomer', or the Hebrew tag itself"
           ),
-        limit: z.number().int().min(1).max(40).optional().describe("Max results, default 15"),
+        limit: z.number().int().min(1).max(150).optional().describe("Max results, default 25"),
       },
     },
     async ({ query, author, category, limit }) => {
       try {
-        const results = search(query, { author, category, limit: limit || 15 });
+        const results = search(query, { author, category, limit: limit || 25 });
         if (results.length === 0) {
           return { content: [{ type: "text", text: `No results for "${query}".` }] };
         }
