@@ -7232,6 +7232,45 @@
       "sefaria_url": "https://www.sefaria.org/Sidduro_Shel_Shabbat",
       "local_only": true,
       "description": null
+    },
+    "zera-kodesh": {
+      "title": "Zera Kodesh",
+      "he_title": "זרע קודש",
+      "author": "Naftali Tzvi Horowitz of Ropshitz",
+      "author_sourced_from_sefaria_desc": false,
+      "page_count": 1253,
+      "shard": "shard-sefaria-0003",
+      "source": "sefaria",
+      "sefaria_category": "Chasidut",
+      "sefaria_url": "https://www.sefaria.org/Zera_Kodesh",
+      "local_only": true,
+      "description": null
+    },
+    "ohr-hameir": {
+      "title": "Ohr HaMeir",
+      "he_title": "אור המאיר",
+      "author": "Ze'ev Wolf of Zhitomir",
+      "author_sourced_from_sefaria_desc": false,
+      "page_count": 551,
+      "shard": "shard-sefaria-0003",
+      "source": "sefaria",
+      "sefaria_category": "Chasidut",
+      "sefaria_url": "https://www.sefaria.org/Ohr_HaMeir",
+      "local_only": true,
+      "description": null
+    },
+    "ohr-lashamayim": {
+      "title": "Ohr LaShamayim",
+      "he_title": "אור לשמים",
+      "author": "Meir HaLevi Rotenberg of Apta",
+      "author_sourced_from_sefaria_desc": false,
+      "page_count": 644,
+      "shard": "shard-sefaria-0003",
+      "source": "sefaria",
+      "sefaria_category": "Chasidut",
+      "sefaria_url": "https://www.sefaria.org/Ohr_LaShamayim",
+      "local_only": true,
+      "description": null
     }
   }
 }
