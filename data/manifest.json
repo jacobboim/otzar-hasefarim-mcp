@@ -7271,6 +7271,66 @@
       "sefaria_url": "https://www.sefaria.org/Ohr_LaShamayim",
       "local_only": true,
       "description": null
+    },
+    "rmt-avtsr-glyvny-dbry-tvrh-stytshyn-tshp-a": {
+      "title": "אוצר גליוני דברי תורה סטיטשין - תשפ\"א",
+      "author": "Rav Mottel",
+      "page_count": 400,
+      "shard": "shard-rmt-gilyonos-0000",
+      "source": "drive_ocr",
+      "local_only": true,
+      "drive_root_url": "https://drive.google.com/drive/folders/1NrnUPki7AGVZq3Uk9nba_EO_WdkxZp01",
+      "description": null
+    },
+    "rmt-avtsr-glyvny-dbry-tvrh-stytshyn-tshp-b": {
+      "title": "אוצר גליוני דברי תורה סטיטשין - תשפ\"ב",
+      "author": "Rav Mottel",
+      "page_count": 568,
+      "shard": "shard-rmt-gilyonos-0000",
+      "source": "drive_ocr",
+      "local_only": true,
+      "drive_root_url": "https://drive.google.com/drive/folders/1NrnUPki7AGVZq3Uk9nba_EO_WdkxZp01",
+      "description": null
+    },
+    "rmt-avtsr-glyvny-dbry-tvrh-stytshyn-tshp-g": {
+      "title": "אוצר גליוני דברי תורה סטיטשין - תשפ\"ג",
+      "author": "Rav Mottel",
+      "page_count": 376,
+      "shard": "shard-rmt-gilyonos-0000",
+      "source": "drive_ocr",
+      "local_only": true,
+      "drive_root_url": "https://drive.google.com/drive/folders/1NrnUPki7AGVZq3Uk9nba_EO_WdkxZp01",
+      "description": null
+    },
+    "rmt-avtsr-glyvny-dbry-tvrh-stytshyn-tshp-d": {
+      "title": "אוצר גליוני דברי תורה סטיטשין - תשפ\"ד",
+      "author": "Rav Mottel",
+      "page_count": 440,
+      "shard": "shard-rmt-gilyonos-0000",
+      "source": "drive_ocr",
+      "local_only": true,
+      "drive_root_url": "https://drive.google.com/drive/folders/1NrnUPki7AGVZq3Uk9nba_EO_WdkxZp01",
+      "description": null
+    },
+    "rmt-avtsr-glyvny-dbry-tvrh-stytshyn-tshp-h": {
+      "title": "אוצר גליוני דברי תורה סטיטשין - תשפ\"ה",
+      "author": "Rav Mottel",
+      "page_count": 436,
+      "shard": "shard-rmt-gilyonos-0000",
+      "source": "drive_ocr",
+      "local_only": true,
+      "drive_root_url": "https://drive.google.com/drive/folders/1NrnUPki7AGVZq3Uk9nba_EO_WdkxZp01",
+      "description": null
+    },
+    "rmt-avtsr-glyvny-dbry-tvrh-stytshyn-tshp-v": {
+      "title": "אוצר גליוני דברי תורה סטיטשין - תשפ\"ו",
+      "author": "Rav Mottel",
+      "page_count": 312,
+      "shard": "shard-rmt-gilyonos-0000",
+      "source": "drive_ocr",
+      "local_only": true,
+      "drive_root_url": "https://drive.google.com/drive/folders/1NrnUPki7AGVZq3Uk9nba_EO_WdkxZp01",
+      "description": null
     }
   }
 }
