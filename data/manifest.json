@@ -7344,6 +7344,19 @@
       "sefaria_url": "https://www.sefaria.org/The_Gate_of_Unity",
       "local_only": true,
       "description": null
+    },
+    "likkutei-torah": {
+      "title": "Likkutei Torah",
+      "he_title": "לקוטי תורה",
+      "author": "Shneur Zalman of Liadi (the Alter Rebbe)",
+      "author_sourced_from_sefaria_desc": false,
+      "page_count": 5166,
+      "shard": "shard-sefaria-0003",
+      "source": "sefaria",
+      "sefaria_category": "Chasidut",
+      "sefaria_url": "https://www.sefaria.org/Likkutei_Torah",
+      "local_only": true,
+      "description": null
     }
   }
 }
