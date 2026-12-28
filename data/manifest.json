@@ -7357,6 +7357,19 @@
       "sefaria_url": "https://www.sefaria.org/Likkutei_Torah",
       "local_only": true,
       "description": null
+    },
+    "torah-ohr": {
+      "title": "Torah Ohr",
+      "he_title": "תורה אור",
+      "author": "Shneur Zalman of Liadi (the Alter Rebbe)",
+      "author_sourced_from_sefaria_desc": false,
+      "page_count": 2984,
+      "shard": "shard-sefaria-0003",
+      "source": "sefaria",
+      "sefaria_category": "Chasidut",
+      "sefaria_url": "https://www.sefaria.org/Torah_Ohr",
+      "local_only": true,
+      "description": null
     }
   }
 }
