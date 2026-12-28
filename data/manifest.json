@@ -7331,6 +7331,19 @@
       "local_only": true,
       "drive_root_url": "https://drive.google.com/drive/folders/1NrnUPki7AGVZq3Uk9nba_EO_WdkxZp01",
       "description": null
+    },
+    "gate-of-unity": {
+      "title": "Gate of Unity",
+      "he_title": "שער היחוד",
+      "author": "Dovber Schneuri (the Mittler Rebbe of Lubavitch)",
+      "author_sourced_from_sefaria_desc": false,
+      "page_count": 2712,
+      "shard": "shard-sefaria-0003",
+      "source": "sefaria",
+      "sefaria_category": "Chasidut",
+      "sefaria_url": "https://www.sefaria.org/The_Gate_of_Unity",
+      "local_only": true,
+      "description": null
     }
   }
 }
