@@ -7370,6 +7370,13 @@
       "sefaria_url": "https://www.sefaria.org/Torah_Ohr",
       "local_only": true,
       "description": null
+    },
+    "ym-nshmtyn-hdtyn-yvma-dhylvla-tshry-adr": {
+      "author": "Rav Itchie Meir Morgenstern",
+      "title": "נשמתין חדתין יומא דהילולא תשרי - אדר",
+      "page_count": 634,
+      "shard": "shard-0004",
+      "local_only": true
     }
   }
 }
