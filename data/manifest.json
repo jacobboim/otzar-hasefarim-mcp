@@ -7411,6 +7411,15 @@
       "local_only": true,
       "drive_file_url": "https://drive.google.com/file/d/1q4moMPqSMTZq7wQlOXSd4Ogjoa0BSyyE/view",
       "description": "Combined weekly גליונות of אש הפרשה, in order of the parshiyot — 67 issues"
+    },
+    "amry-hyym-al-htvrh-brshyt-shmvt": {
+      "title": "אמרי חיים על התורה — בראשית שמות",
+      "author": "Rav Chaim Meir Hager of Vizhnitz",
+      "page_count": 435,
+      "shard": "shard-local-imrei-chaim",
+      "source": "heocr",
+      "local_only": true,
+      "description": "Volume 1 (Bereishis-Shemos) of Rav Chaim Meir Hager of Vizhnitz's Torah commentary Imrei Chaim; OCR'd from a Rashi-script scan via heocr."
     }
   }
 }
