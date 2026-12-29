@@ -7420,6 +7420,15 @@
       "source": "heocr",
       "local_only": true,
       "description": "Volume 1 (Bereishis-Shemos) of Rav Chaim Meir Hager of Vizhnitz's Torah commentary Imrei Chaim; OCR'd from a Rashi-script scan via heocr."
+    },
+    "amry-hyym-al-htvrh-vykra-bmdbr-dbrym": {
+      "title": "אמרי חיים על התורה חלק שני: ויקרא במדבר דברים",
+      "author": "Rav Chaim Meir Hager of Vizhnitz",
+      "page_count": 469,
+      "source": "heocr",
+      "local_only": true,
+      "shard": "shard-local-imrei-chaim-vol2",
+      "description": "Volume 2 (Vayikra-Bamidbar-Devarim) of Rav Chaim Meir Hager of Vizhnitz's Torah commentary Imrei Chaim; OCR'd from a Rashi-script scan via heocr."
     }
   }
 }
