@@ -149,7 +149,9 @@ const handler = createMcpHandler(
         "English alongside it, and deliver it as a standalone document (exported as a PDF where your " +
         "environment supports it) with only a brief pointer in chat — unless the user explicitly " +
         "asked for a quick or plain-text answer. " +
-        "Nikud and common prefixes (ה/ב/ל/ו/מ/כ/ש) are handled automatically — type the term plainly.",
+        "Nikud and common prefixes (ה/ב/ל/ו/מ/כ/ש) are handled automatically — type the term plainly. " +
+        "Capped at 150 results per call; when a query has more hits than that, the response reports " +
+        "a total and you can page through the rest with `offset` (e.g. offset: 150 for the next page).",
       inputSchema: {
         query: z.string().describe("Hebrew search term or short phrase"),
         author: z.string().optional().describe("Filter to one author/rebbe's name, exact match"),
@@ -159,21 +161,37 @@ const handler = createMcpHandler(
           .describe(
             "Filter to one holiday/occasion category (for talks tagged by occasion), e.g. 'purim', 'chanukah', 'pesach', 'sukkos', 'lag baomer', or the Hebrew tag itself"
           ),
-        limit: z.number().int().min(1).max(150).optional().describe("Max results, default 25"),
+        limit: z.number().int().min(1).max(150).optional().describe("Max results per call, default 25"),
+        offset: z
+          .number()
+          .int()
+          .min(0)
+          .optional()
+          .describe("Skip this many matches before returning results, for paging past `limit` (default 0)"),
       },
     },
-    async ({ query, author, category, limit }) => {
+    async ({ query, author, category, limit, offset }) => {
       try {
-        const results = search(query, { author, category, limit: limit || 25 });
+        const { results, total } = search(query, {
+          author,
+          category,
+          limit: limit || 25,
+          offset: offset || 0,
+        });
         if (results.length === 0) {
-          return { content: [{ type: "text", text: `No results for "${query}".` }] };
+          const text =
+            total === 0
+              ? `No results for "${query}".`
+              : `No results for "${query}" at offset ${offset || 0} (${total} total match(es) — try a lower offset).`;
+          return { content: [{ type: "text", text }] };
         }
+        const startIndex = offset || 0;
         const lines = results.map((r, i) => {
           const tag = r.close_match ? " [close match]" : "";
           const catTag = r.category ? ` [${r.category}]` : "";
           const srcTag = r.source === "sefaria" ? " [Sefaria]" : r.source === "drive_ocr" ? " [Drive OCR]" : "";
           let line =
-            `${i + 1}. ${r.book_title} — ${r.author}${catTag}${srcTag}, p.${r.page}${tag}\n` +
+            `${startIndex + i + 1}. ${r.book_title} — ${r.author}${catTag}${srcTag}, p.${r.page}${tag}\n` +
             `   book_slug: ${r.book_slug}\n` +
             `   snippet: ${r.snippet}`;
           if (r.sefaria_url) {
@@ -197,7 +215,13 @@ const handler = createMcpHandler(
           }
           return line;
         });
-        return { content: [{ type: "text", text: lines.join("\n\n") }] };
+        const shownThrough = startIndex + results.length;
+        const footer =
+          shownThrough < total
+            ? `\n\n— showing ${startIndex + 1}-${shownThrough} of ${total} matches. Call again with ` +
+              `offset: ${shownThrough} to see the rest. —`
+            : `\n\n— showing ${startIndex + 1}-${shownThrough} of ${total} matches (all of them). —`;
+        return { content: [{ type: "text", text: lines.join("\n\n") + footer }] };
       } catch (err) {
         return {
           content: [{ type: "text", text: `Search failed: ${err.message || err}` }],
@@ -277,38 +301,63 @@ const handler = createMcpHandler(
   server.registerTool(
     "list_books",
     {
-      description: "List books in the archive, optionally filtered by author and/or category.",
+      description:
+        "List books in the archive, optionally filtered by author and/or category. Sorted by " +
+        "title so pages are stable across calls. Capped at 300 per call; when a filter matches " +
+        "more than that, the response reports a total and you can page through the rest with " +
+        "`offset` (e.g. offset: 300 for the next page).",
       inputSchema: {
         author: z.string().optional().describe("Filter to one author/rebbe's name, exact match"),
         category: z.string().optional().describe("Filter to one holiday/occasion category"),
-        limit: z.number().int().min(1).max(300).optional().describe("Max results, default 60"),
+        limit: z.number().int().min(1).max(300).optional().describe("Max results per call, default 60"),
+        offset: z
+          .number()
+          .int()
+          .min(0)
+          .optional()
+          .describe("Skip this many matches before returning results, for paging past `limit` (default 0)"),
       },
     },
-    async ({ author, category, limit }) => {
+    async ({ author, category, limit, offset }) => {
       const manifest = getManifest();
       const max = limit || 60;
-      const rows = [];
+      const start = offset || 0;
+      const matched = [];
       for (const slug in manifest.books) {
         const b = manifest.books[slug];
         if (author && b.author !== author) continue;
         if (category && b.category !== category) continue;
-        rows.push({ slug, ...b });
-        if (rows.length >= max) break;
+        matched.push({ slug, ...b });
       }
+      // Stable sort so offset/limit paging is consistent call to call,
+      // regardless of manifest.books' own (insertion) key order.
+      matched.sort((a, b) => (a.title || "").localeCompare(b.title || "", "he"));
+      const total = matched.length;
+      const rows = matched.slice(start, start + max);
       if (rows.length === 0) {
-        return { content: [{ type: "text", text: "No books matched." }] };
+        const text =
+          total === 0
+            ? "No books matched."
+            : `No books at offset ${start} (${total} total match(es) — try a lower offset).`;
+        return { content: [{ type: "text", text }] };
       }
       const lines = rows.map(
         (b) =>
           `${b.title} — ${b.author}${b.category ? ` [${b.category}]` : ""} (${b.page_count} pages) — slug: ${b.slug}`
       );
-      return { content: [{ type: "text", text: lines.join("\n") }] };
+      const shownThrough = start + rows.length;
+      const footer =
+        shownThrough < total
+          ? `\n\n— showing ${start + 1}-${shownThrough} of ${total} books. Call again with ` +
+            `offset: ${shownThrough} to see the rest. —`
+          : `\n\n— showing ${start + 1}-${shownThrough} of ${total} books (all of them). —`;
+      return { content: [{ type: "text", text: lines.join("\n") + footer }] };
     }
   );
   },
   {
     instructions: SERVER_INSTRUCTIONS,
-    serverInfo: { name: "otzar-hasefarim-mcp", version: "1.1.0" },
+    serverInfo: { name: "otzar-hasefarim-mcp", version: "1.2.0" },
   }
 );
 
